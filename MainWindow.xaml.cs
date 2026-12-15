@@ -32,7 +32,8 @@ namespace OpenMeteoWPF
             InitializeComponent();
             LoadOpenMeteo();
 
-            frissito.Interval = TimeSpan.FromMinutes(5);
+            frissito.Interval = TimeSpan.FromMinutes(15);
+
             frissito.Tick += async (s, e) =>
             {
                 await LoadOpenMeteo();
