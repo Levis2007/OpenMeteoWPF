@@ -1,4 +1,6 @@
-﻿using System.Linq.Expressions;
+﻿using OpenMeteoWPF.Model;
+using OpenMeteoWPF.Services;
+using System.Linq.Expressions;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text;
@@ -20,7 +22,6 @@ namespace OpenMeteoWPF
     /// </summary>
     public partial class MainWindow : Window
     {
-        HttpClient client = new HttpClient();
         String hetnapos_url = "https://api.open-meteo.com/v1/forecast?latitude=48.1033&longitude=20.7781&hourly=temperature_2m";
         public MainWindow()
         {
@@ -30,7 +31,7 @@ namespace OpenMeteoWPF
 
         private async Task LoadOpenMeteo()
         {
-            var data = await client.GetFromJsonAsync<Hetnapos>(hetnapos_url);
+            var data = await HetnaposService.GetHetnapos(hetnapos_url);
             MessageBox.Show("Hajnali hő: " + data.hourly.temperature_2m[0]);
         }
     }

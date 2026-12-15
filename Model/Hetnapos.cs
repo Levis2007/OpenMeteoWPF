@@ -5,7 +5,7 @@ using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace OpenMeteoWPF
+namespace OpenMeteoWPF.Model
 {
     public class Hetnapos
     {
@@ -19,7 +19,7 @@ namespace OpenMeteoWPF
 
     public class Hourly 
     {
-        public List<String> time { get; set; }
+        public List<string> time { get; set; }
         public List<double> temperature_2m { get; set; }
     }
 }
