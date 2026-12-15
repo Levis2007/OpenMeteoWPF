@@ -23,4 +23,5 @@ namespace OpenMeteoWPF.Model
         public List<double> temperature_2m { get; set; }
         public List<double> precipitation { get; set; }
     }
+
 }

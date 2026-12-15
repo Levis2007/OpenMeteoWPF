@@ -19,9 +19,29 @@
                 <Label x:Name="fok" Content="2.4°C" FontSize="30" HorizontalAlignment="Center"/>
                 <Label x:Name="csapadek" Content="0 mm" FontSize="30" HorizontalAlignment="Center"/>
             </StackPanel>
-            
         </GroupBox>
 
+        <!--Aktuális időjárás kiíratása-->
+        <GroupBox Header="Aktuális időjárás"
+                  Grid.Column="1"
+                  Height="150"
+                  Margin="10"
+                  VerticalAlignment="Top">
+
+            <StackPanel>
+                <Label x:Name="aktualisFok"
+                       Content="Hőmérséklet: betöltés..."
+                       FontSize="20"/>
+
+                <Label x:Name="aktualisCsapadek"
+                       Content="Csapadék: betöltés..."
+                       FontSize="20"/>
+
+                <Label x:Name="aktualisIdo"
+                       Content="Időpont: betöltés..."
+                       FontSize="14"/>
+            </StackPanel>
+        </GroupBox>
 
     </Grid>
 </Window>
