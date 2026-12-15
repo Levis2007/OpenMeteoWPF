@@ -32,7 +32,19 @@ namespace OpenMeteoWPF
         private async Task LoadOpenMeteo()
         {
             var data = await HetnaposService.GetHetnapos(hetnapos_url);
-            MessageBox.Show("Hajnali hő: " + data.hourly.temperature_2m[0]);
+            if (data != null)
+            {
+                List<String> napok = new List<String>();
+                foreach (var d in data.hourly.time)
+                {
+                    napok.Add(d.Split("T")[0]);
+                    ora.Items.Add(d.Split("T")[1]);
+                }
+                nap.ItemsSource = napok.Distinct().ToList();
+                nap.SelectedIndex = 0;
+                ora.SelectedIndex = 0;
+            }
+            //MessageBox.Show("Hajnali hő: " + data.hourly.temperature_2m[0]);
         }
     }
 }
