@@ -22,6 +22,7 @@ namespace OpenMeteoWPF
     /// </summary>
     public partial class MainWindow : Window
     {
+        Hetnapos hetnapos = null;
         String hetnapos_url = "https://api.open-meteo.com/v1/forecast?latitude=48.1033&longitude=20.7781&hourly=temperature_2m";
         public MainWindow()
         {
@@ -31,11 +32,11 @@ namespace OpenMeteoWPF
 
         private async Task LoadOpenMeteo()
         {
-            var data = await HetnaposService.GetHetnapos(hetnapos_url);
-            if (data != null)
+            hetnapos = await HetnaposService.GetHetnapos(hetnapos_url);
+            if (hetnapos != null)
             {
                 List<String> napok = new List<String>();
-                foreach (var d in data.hourly.time)
+                foreach (var d in hetnapos.hourly.time)
                 {
                     napok.Add(d.Split("T")[0]);
                     ora.Items.Add(d.Split("T")[1]);
@@ -43,8 +44,37 @@ namespace OpenMeteoWPF
                 nap.ItemsSource = napok.Distinct().ToList();
                 nap.SelectedIndex = 0;
                 ora.SelectedIndex = 0;
+                getHo();
             }
             //MessageBox.Show("Hajnali hő: " + data.hourly.temperature_2m[0]);
+        }
+
+        private void getHo()
+        {
+            if (hetnapos != null)
+            {
+                try
+                {
+                    int index = nap.SelectedIndex * 24 + ora.SelectedIndex;
+                    fok.Content = hetnapos.hourly.temperature_2m[index] + "°C";
+                }
+                catch (ArgumentOutOfRangeException ex)
+                {
+
+                }
+
+            }
+            
+        }
+
+        private void napChanged(object sender, SelectionChangedEventArgs e)
+        {
+            getHo();
+        }
+
+        private void oraChanged(object sender, SelectionChangedEventArgs e)
+        {
+            getHo();
         }
     }
 }
