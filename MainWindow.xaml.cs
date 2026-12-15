@@ -14,6 +14,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 
 namespace OpenMeteoWPF
 {
@@ -22,12 +23,22 @@ namespace OpenMeteoWPF
     /// </summary>
     public partial class MainWindow : Window
     {
+        DispatcherTimer frissito = new DispatcherTimer();
         Hetnapos hetnapos = null;
-        String hetnapos_url = "https://api.open-meteo.com/v1/forecast?latitude=48.1033&longitude=20.7781&hourly=temperature_2m,precipitation";
+        String hetnapos_url =
+           "https://api.open-meteo.com/v1/forecast?latitude=48.1033&longitude=20.7781&current=temperature_2m,precipitation&hourly=temperature_2m,precipitation&timezone=auto";
         public MainWindow()
         {
             InitializeComponent();
             LoadOpenMeteo();
+
+            frissito.Interval = TimeSpan.FromMinutes(5);
+            frissito.Tick += async (s, e) =>
+            {
+                await LoadOpenMeteo();
+            };
+
+            frissito.Start();
         }
 
         private async Task LoadOpenMeteo()
@@ -35,6 +46,12 @@ namespace OpenMeteoWPF
             hetnapos = await HetnaposService.GetHetnapos(hetnapos_url);
             if (hetnapos != null)
             {
+                aktualisFok.Content = hetnapos.current.temperature_2m + " °C";
+
+                aktualisCsapadek.Content = hetnapos.current.precipitation + " mm";
+
+                aktualisIdo.Content = "Mérés időpontja: " + hetnapos.current.time;
+
                 List<String> napok = new List<String>();
                 foreach (var d in hetnapos.hourly.time)
                 {
