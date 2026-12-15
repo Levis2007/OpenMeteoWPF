@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using System.Threading.Tasks;
@@ -16,14 +17,23 @@ namespace OpenMeteoWPF.Services
         {
             try
             {
-                Hetnapos data = await client.GetFromJsonAsync<Hetnapos>(url);
-                return data;
+                client.DefaultRequestHeaders.CacheControl =
+                    new CacheControlHeaderValue
+                    {
+                        NoCache = true,
+                        NoStore = true
+                    };
+
+                var response = await client.GetAsync(url);
+
+                response.EnsureSuccessStatusCode();
+
+                return await response.Content.ReadFromJsonAsync<Hetnapos>();
             }
-            catch (OperationCanceledException ex)
+            catch (Exception)
             {
                 return null;
             }
-
         }
     }
 }

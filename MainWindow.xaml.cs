@@ -9,6 +9,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Documents;
+using System.Net.Http.Headers;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -23,6 +24,15 @@ namespace OpenMeteoWPF
     /// </summary>
     public partial class MainWindow : Window
     {
+        DispatcherTimer oraTimer = new DispatcherTimer();
+        DispatcherTimer idojarasTimer = new DispatcherTimer();
+
+        DateTime utolsoFrissites = DateTime.MinValue;
+        DateTime utolsoMentettOra = DateTime.MinValue;
+
+        bool betoltve = false;
+        bool betoltesFolyamatban = false;
+
         DispatcherTimer frissito = new DispatcherTimer();
         Hetnapos hetnapos = null;
         String hetnapos_url =
@@ -30,41 +40,113 @@ namespace OpenMeteoWPF
         public MainWindow()
         {
             InitializeComponent();
+
             LoadOpenMeteo();
 
-            frissito.Interval = TimeSpan.FromMinutes(15);
+            oraTimer.Interval = TimeSpan.FromSeconds(1);
+            oraTimer.Tick += oraTimer_Tick;
+            oraTimer.Start();
 
-            frissito.Tick += async (s, e) =>
+            idojarasTimer.Interval = TimeSpan.FromSeconds(1);
+            idojarasTimer.Tick += idojarasTimer_Tick;
+            idojarasTimer.Start();
+        }
+
+        private void oraTimer_Tick(object sender, EventArgs e)
+        {
+            DateTime most = DateTime.Now;
+
+            aktualisOra.Content = most.ToString("yyyy.MM.dd HH:mm:ss");
+
+            if (most.Minute == 0 &&
+                most.Second == 0 &&
+                utolsoMentettOra.Hour != most.Hour)
             {
-                await LoadOpenMeteo();
-            };
+                ElozoIdojarasMentese();
+                utolsoMentettOra = most;
+            }
+        }
 
-            frissito.Start();
+        private async void idojarasTimer_Tick(object sender, EventArgs e)
+        {
+            DateTime most = DateTime.Now;
+
+            if (most.Minute % 15 == 0 &&
+                most.Second >= 5 &&
+                most.Second <= 10)
+            {
+                DateTime frissitesiIdo = new DateTime(
+                    most.Year, most.Month, most.Day,
+                    most.Hour, most.Minute, 0);
+
+                if (utolsoFrissites != frissitesiIdo)
+                {
+                    utolsoFrissites = frissitesiIdo;
+                    await LoadOpenMeteo();
+                }
+            }
+        }
+
+        private void ElozoIdojarasMentese()
+        {
+            if (hetnapos != null && hetnapos.current != null)
+            {
+                string adat =
+                    hetnapos.current.time + " - " +
+                    hetnapos.current.temperature_2m + " °C";
+
+                aktualisElozmenyek.Items.Insert(0, adat);
+            }
         }
 
         private async Task LoadOpenMeteo()
         {
-            hetnapos = await HetnaposService.GetHetnapos(hetnapos_url);
-            if (hetnapos != null)
+            if (betoltesFolyamatban)
+                return;
+
+            try
             {
-                aktualisFok.Content = hetnapos.current.temperature_2m + " °C";
+                betoltesFolyamatban = true;
 
-                aktualisCsapadek.Content = hetnapos.current.precipitation + " mm";
+                hetnapos = await HetnaposService.GetHetnapos(hetnapos_url);
 
-                aktualisIdo.Content = "Mérés időpontja: " + hetnapos.current.time;
-
-                List<String> napok = new List<String>();
-                foreach (var d in hetnapos.hourly.time)
+                if (hetnapos != null && hetnapos.current != null)
                 {
-                    napok.Add(d.Split("T")[0]);
-                    ora.Items.Add(d.Split("T")[1]);
+                    aktualisFok.Content = "Hőmérséklet: " + hetnapos.current.temperature_2m + " °C";
+
+                    aktualisCsapadek.Content = "Csapadék: " + hetnapos.current.precipitation + " mm";
+
+                    aktualisIdo.Content = "Adat időpontja: " + hetnapos.current.time;
+
+                    if (!betoltve)
+                    {
+                        List<string> napok = new List<string>();
+
+                        foreach (var d in hetnapos.hourly.time)
+                        {
+                            napok.Add(d.Split('T')[0]);
+                            ora.Items.Add(d.Split('T')[1]);
+                        }
+
+                        nap.ItemsSource = napok.Distinct().ToList();
+
+                        nap.SelectedIndex = 0;
+                        ora.SelectedIndex = 0;
+
+                        betoltve = true;
+
+                        getHo();
+                    }
                 }
-                nap.ItemsSource = napok.Distinct().ToList();
-                nap.SelectedIndex = 0;
-                ora.SelectedIndex = 0;
-                getHo();
             }
-            //MessageBox.Show("Hajnali hő: " + data.hourly.temperature_2m[0]);
+            catch (Exception ex)
+            {
+                MessageBox.Show("Hiba az időjárás lekérésekor: " + ex.Message);
+            }
+            finally
+            {
+                betoltesFolyamatban = false;
+            }
         }
 
         private void getHo()
