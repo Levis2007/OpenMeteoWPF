@@ -30,6 +30,8 @@ namespace OpenMeteoWPF
         DateTime utolsoFrissites = DateTime.MinValue;
         DateTime utolsoMentettOra = DateTime.MinValue;
 
+        List<string> korabbiAdatok = new List<string>();
+
         bool betoltve = false;
         bool betoltesFolyamatban = false;
 
@@ -58,12 +60,23 @@ namespace OpenMeteoWPF
 
             aktualisOra.Content = most.ToString("yyyy.MM.dd HH:mm:ss");
 
-            if (most.Minute == 0 &&
-                most.Second == 0 &&
-                utolsoMentettOra.Hour != most.Hour)
+            DateTime aktualisOraKezdete = new DateTime(
+                most.Year,
+                most.Month,
+                most.Day,
+                most.Hour,
+                0,
+                0
+            );
+
+            if (utolsoMentettOra != aktualisOraKezdete)
             {
-                ElozoIdojarasMentese();
-                utolsoMentettOra = most;
+                if (utolsoMentettOra != DateTime.MinValue)
+                {
+                    ElozoIdojarasMentese();
+                }
+
+                utolsoMentettOra = aktualisOraKezdete;
             }
         }
 
