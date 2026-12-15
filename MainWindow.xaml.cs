@@ -102,13 +102,19 @@ namespace OpenMeteoWPF
 
         private void ElozoIdojarasMentese()
         {
-            if (hetnapos != null && hetnapos.current != null)
-            {
-                string adat =
-                    hetnapos.current.time + " - " +
-                    hetnapos.current.temperature_2m + " °C";
+            if (hetnapos == null || hetnapos.current == null)
+                return;
 
-                aktualisElozmenyek.Items.Insert(0, adat);
+            string adat = hetnapos.current.time + " - " +
+                  hetnapos.current.temperature_2m + " °C";
+
+            korabbiAdatok.Insert(0, adat);
+
+            aktualisElozmenyek.Items.Clear();
+
+            foreach (string elem in korabbiAdatok)
+            {
+                aktualisElozmenyek.Items.Add(elem);
             }
         }
 
