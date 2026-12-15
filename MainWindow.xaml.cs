@@ -43,7 +43,18 @@ namespace OpenMeteoWPF
         {
             InitializeComponent();
 
-            LoadOpenMeteo();
+            DateTime most = DateTime.Now;
+
+            utolsoFrissites = new DateTime(
+                most.Year,
+                most.Month,
+                most.Day,
+                most.Hour,
+                (most.Minute / 15) * 15,
+                0
+            );
+
+            _ = LoadOpenMeteo();
 
             oraTimer.Interval = TimeSpan.FromSeconds(1);
             oraTimer.Tick += oraTimer_Tick;
@@ -84,19 +95,22 @@ namespace OpenMeteoWPF
         {
             DateTime most = DateTime.Now;
 
-            if (most.Minute % 15 == 0 &&
-                most.Second >= 5 &&
-                most.Second <= 10)
-            {
-                DateTime frissitesiIdo = new DateTime(
-                    most.Year, most.Month, most.Day,
-                    most.Hour, most.Minute, 0);
+            DateTime aktualisNegyedor = new DateTime(
+                most.Year,
+                most.Month,
+                most.Day,
+                most.Hour,
+                (most.Minute / 15) * 15,
+                0
+            );
 
-                if (utolsoFrissites != frissitesiIdo)
-                {
-                    utolsoFrissites = frissitesiIdo;
-                    await LoadOpenMeteo();
-                }
+            if (aktualisNegyedor > utolsoFrissites && !betoltesFolyamatban)
+            {
+                utolsoFrissites = aktualisNegyedor;
+
+                await Task.Delay(5000);
+
+                await LoadOpenMeteo();
             }
         }
 

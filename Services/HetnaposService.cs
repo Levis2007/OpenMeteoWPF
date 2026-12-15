@@ -17,18 +17,21 @@ namespace OpenMeteoWPF.Services
         {
             try
             {
-                client.DefaultRequestHeaders.CacheControl =
-                    new CacheControlHeaderValue
-                    {
-                        NoCache = true,
-                        NoStore = true
-                    };
+                using (var request = new HttpRequestMessage(HttpMethod.Get, url))
+                {
+                    request.Headers.CacheControl =
+                        new System.Net.Http.Headers.CacheControlHeaderValue
+                        {
+                            NoCache = true,
+                            NoStore = true
+                        };
 
-                var response = await client.GetAsync(url);
+                    var response = await client.SendAsync(request);
 
-                response.EnsureSuccessStatusCode();
+                    response.EnsureSuccessStatusCode();
 
-                return await response.Content.ReadFromJsonAsync<Hetnapos>();
+                    return await response.Content.ReadFromJsonAsync<Hetnapos>();
+                }
             }
             catch (Exception)
             {
